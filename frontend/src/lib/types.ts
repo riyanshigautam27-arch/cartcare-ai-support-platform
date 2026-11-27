@@ -1,0 +1,12 @@
+export type Role = "customer" | "agent" | "admin";
+export interface User { id: number; name: string; email: string; role: Role; created_at: string }
+export interface Order { id: number; order_number: string; status: string; item_name: string; category: string; total_amount: number; delivery_date: string | null; created_at: string; customer_id: number }
+export interface Refund { id: number; order_id: number; order_number: string | null; ticket_id: number | null; amount: number; reason: string; status: "processed" | "pending_review" | "rejected"; requested_by: number; reviewed_by: number | null; review_note: string | null; transaction_ref: string | null; created_at: string; reviewed_at: string | null }
+export interface ToolTrace { name: string; ok: boolean; status?: string | null }
+export interface Message { id: number; ticket_id: number; sender_type: "customer" | "ai_agent" | "staff" | "system"; content: string; meta: { tools?: ToolTrace[]; injection_flagged?: boolean } | null; created_at: string }
+export interface Escalation { id: number; ticket_id: number; refund_id: number | null; summary: string; priority: string; assigned_to: number | null; status: "pending" | "decided" | "needs_info"; decision: string | null; internal_note: string | null; context: { sender: string; content: string; at: string }[] | null; created_at: string; decided_at: string | null; refund: Refund | null }
+export interface Note { id: number; ticket_id: number; author_id: number; author_name: string | null; content: string; created_at: string }
+export interface Ticket { id: number; subject: string; category: string; status: string; priority: string; order_id: number | null; order_number: string | null; customer_id: number; customer_name: string | null; created_at: string; updated_at: string }
+export interface TicketDetail extends Ticket { description: string; customer: User; order: Order | null; messages: Message[]; refunds: Refund[]; escalations: Escalation[]; notes: Note[] | null }
+export interface Stats { total_tickets: number; open_tickets: number; resolved_tickets: number; escalated_tickets: number; pending_refunds: number; pending_escalations: number; refunded_amount: number }
+export interface AuditEntry { id: number; actor_id: number | null; actor_type: string; action: string; entity_type: string; entity_id: number | null; details: Record<string, unknown> | null; created_at: string }
